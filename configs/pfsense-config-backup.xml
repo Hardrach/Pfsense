@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<!--
+  pfSense CE 2.7.0 — Configuration Backup
+  Projet : Portail Captif École Polytechnique d'Agadir
+  Module : INF4081 — Sécurité Informatique
+  Année  : 2025-2026
+
+  IMPORTANT : Ce fichier est un TEMPLATE de référence.
+  Les mots de passe et clés RSA ont été retirés pour des raisons de sécurité.
+  Pour restaurer une vraie config : Diagnostics > Backup & Restore dans pfSense.
+-->
+<pfsense>
+  <version>23.09</version>
+  <lastchange/>
+  <system>
+    <hostname>pfSense</hostname>
+    <domain>local</domain>
+    <dnsserver>8.8.8.8</dnsserver>
+    <dnsserver>8.8.4.4</dnsserver>
+    <timezone>Africa/Casablanca</timezone>
+    <language>en_US</language>
+    <webgui>
+      <protocol>https</protocol>
+      <port>443</port>
+    </webgui>
+  </system>
+  <interfaces>
+    <wan>
+      <enable/>
+      <if>em0</if>
+      <ipaddr>dhcp</ipaddr>
+      <ipaddrv6>dhcp6</ipaddrv6>
+      <descr>WAN</descr>
+      <!-- IP obtenue par NAT VMware : 192.168.208.128 -->
+    </wan>
+    <lan>
+      <enable/>
+      <if>em1</if>
+      <ipaddr>192.168.5.1</ipaddr>
+      <subnet>24</subnet>
+      <descr>LAN</descr>
+    </lan>
+  </interfaces>
+  <dhcpd>
+    <lan>
+      <enable/>
+      <range>
+        <from>192.168.5.100</from>
+        <to>192.168.5.200</to>
+      </range>
+      <defaultleasetime>7200</defaultleasetime>
+      <maxleasetime>86400</maxleasetime>
+      <dnsserver>192.168.5.1</dnsserver>
+    </lan>
+  </dhcpd>
+  <captiveportal>
+    <zone>
+      <zoneid>ZonePortal</zoneid>
+      <enable/>
+      <interface>lan</interface>
+      <maxproc>50</maxproc>
+      <maxpasses>1</maxpasses>
+      <timeout>10</timeout><!-- idle timeout en minutes -->
+      <session_timeout>60</session_timeout><!-- hard timeout en minutes -->
+      <freelogins_count>0</freelogins_count>
+      <trafficquota>102400</trafficquota><!-- 100 Mo en Ko -->
+      <authmethod>local</authmethod>
+      <localauth_priv/>
+      <httpslogin/>
+      <descr>Portail Captif - Ecole Polytechnique Agadir</descr>
+      <!-- Page HTML personnalisée : voir docs/CONFIGURATION.md -->
+    </zone>
+  </captiveportal>
+  <voucher>
+    <!-- Rolls de jetons RSA -->
+    <!-- Roll 101 : 50 tickets de 300 minutes -->
+    <!-- Les clés RSA et codes sont retirés de ce template -->
+    <roll>
+      <number>101</number>
+      <minutes>300</minutes>
+      <count>50</count>
+      <descr>Roll test Roll 101</descr>
+    </roll>
+  </voucher>
+  <users>
+    <!-- Utilisateur de test créé pour valider le portail -->
+    <user>
+      <name>client1</name>
+      <!-- <password> : retiré pour sécurité -->
+      <descr>Client Test 1</descr>
+      <priv>
+        <name>user-captiveportal-login</name>
+      </priv>
+    </user>
+  </users>
+  <firewall>
+    <!--
+      Règles créées automatiquement par pfSense pour le portail captif :
+      - Redirection port 80 → 8002 (page portail)
+      - Blocage trafic non authentifié vers WAN
+      - Autorisation trafic clients authentifiés
+    -->
+  </firewall>
+</pfsense>
